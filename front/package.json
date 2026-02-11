@@ -1,0 +1,141 @@
+{
+  "name": "bird-mitigation-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "dev:local": "cross-env VITE_API_BASE_URL=http://localhost:8000 vite",
+    "dev:network": "cross-env VITE_API_BASE_URL=http://192.168.1.20:8000 VITE_DEV_HOST=0.0.0.0 vite",
+    "dev:custom": "cross-env VITE_API_BASE_URL=http://192.168.1.20:8000 vite",
+    "dev:electron": "cross-env NODE_ENV=development concurrently -n \"REACT,ELECTRON\" -c \"blue.bold,green.bold\" \"vite\" \"wait-on http://localhost:5173 && electron .\"",
+    "dev:electron:network": "cross-env NODE_ENV=development VITE_API_BASE_URL=http://192.168.1.20:8000 concurrently -n \"REACT,ELECTRON\" -c \"blue.bold,green.bold\" \"vite --host 0.0.0.0\" \"wait-on http://localhost:5173 && electron .\"",
+    "build": "tsc -b && vite build",
+    "build:local": "cross-env VITE_API_BASE_URL=http://localhost:8000 vite build",
+    "build:network": "cross-env VITE_API_BASE_URL=http://192.168.1.20:8000 vite build",
+    "build:prod": "node --max-old-space-size=8192 node_modules/vite/bin/vite.js build",
+    "clean": "rimraf dist release",
+    "clean:release": "node -e \"const fs = require('fs'); if (fs.existsSync('release')) fs.rmSync('release', { recursive: true, force: true });\"",
+    "dist": "npm run clean:release && npm run build:prod && electron-builder",
+    "dist:local": "npm run clean:release && npm run build:local && electron-builder",
+    "dist:network": "npm run clean:release && npm run build:network && electron-builder",
+    "lint": "eslint . --ext .ts,.tsx",
+    "lint:fix": "eslint . --ext .ts,.tsx --fix",
+    "type-check": "tsc --noEmit",
+    "preview": "vite preview",
+    "preview:local": "vite preview --host localhost",
+    "preview:network": "vite preview --host 0.0.0.0",
+    "start": "npm run dev",
+    "start:network": "npm run dev:network",
+    "test:api": "curl -s http://192.168.1.20:8000/health",
+    "test:frontend": "curl -s http://192.168.1.20:5173",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.1.17",
+    "axios": "^1.7.7",
+    "chart.js": "^4.5.1",
+    "date-fns": "^4.1.0",
+    "dayjs": "^1.11.19",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^0.556.0",
+    "papaparse": "^5.5.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-hot-toast": "^2.5.1",
+    "react-leaflet": "^5.0.0",
+    "react-router-dom": "^7.10.1",
+    "recharts": "^3.6.0",
+    "tailwindcss": "^4.1.17",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/leaflet": "^1.9.15",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.5",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.1",
+    "concurrently": "^9.1.0",
+    "cross-env": "^7.0.3",
+    "electron": "^32.2.0",
+    "electron-builder": "^25.1.8",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "rimraf": "^6.0.1",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.4",
+    "vite": "^7.2.4",
+    "wait-on": "^8.0.2"
+  },
+  "build": {
+    "appId": "com.birdmitigation.desktopapp",
+    "productName": "Bird Mitigation System",
+    "version": "1.0.0",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json",
+      "!**/node_modules/**/*",
+      "!**/.git/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "backend",
+        "to": "backend",
+        "filter": [
+          "*.py",
+          "requirements.txt",
+          "database.db",
+          "run_server.bat"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "ia32"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "publisherName": "Bird Mitigation System",
+      "fileAssociations": [],
+      "legalTrademarks": "Bird Mitigation System"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Bird Mitigation System",
+      "uninstallDisplayName": "Bird Mitigation System",
+      "license": "LICENSE.txt"
+    },
+    "publish": null,
+    "electronDownload": {
+      "mirror": "https://npmmirror.com/mirrors/electron/"
+    }
+  },
+  "keywords": [
+    "bird-mitigation",
+    "management-system",
+    "electron",
+    "react",
+    "desktop-app"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "description": "Bird Mitigation Management System Desktop Application"
+}
